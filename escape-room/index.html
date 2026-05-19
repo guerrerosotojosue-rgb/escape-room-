@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escape Room – La Biblioteca Perdida</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Google Fonts: MedievalSharp + Crimson Text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=UnifrakturMaguntia&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       HUD — siempre visible durante el juego
+  ════════════════════════════════════════════ -->
+  <header id="hud" class="hud hidden">
+    <div class="hud-left">
+      <div class="hud-avatar">
+        <svg viewBox="0 0 40 40" width="40" height="40">
+          <circle cx="20" cy="14" r="9" fill="#c8a96e"/>
+          <ellipse cx="20" cy="36" rx="13" ry="8" fill="#c8a96e"/>
+        </svg>
+      </div>
+      <div class="hud-info">
+        <span id="hud-name">Jugador</span>
+        <span id="hud-level">Nivel 1</span>
+      </div>
+    </div>
+    <div class="hud-center">
+      <div class="hud-stat" title="Vidas">
+        <span id="hud-lives">❤️❤️❤️</span>
+        <label>Vidas</label>
+      </div>
+      <div class="hud-stat" title="Pistas">
+        <span id="hud-hints">💡 2</span>
+        <label>Pistas</label>
+      </div>
+      <div class="hud-stat" title="Tiempo restante">
+        <span id="hud-timer">⏱ 15:00</span>
+        <label>Tiempo</label>
+      </div>
+      <div class="hud-stat" title="Puntos">
+        <span id="hud-score">🏆 0</span>
+        <label>Puntos</label>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div class="hud-progress-wrap">
+        <div class="hud-progress-bar"><div id="hud-progress-fill"></div></div>
+        <span id="hud-progress-label">Sala 1 / 3</span>
+      </div>
+      <button id="btn-menu-toggle" class="btn-icon" title="Menú">☰</button>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════
+       PANTALLA 1 — INICIO
+  ════════════════════════════════════════════ -->
+  <section id="screen-start" class="screen active">
+    <div class="bg-library"></div>
+    <div class="start-overlay"></div>
+    <div class="start-content">
+      <div class="start-top-btns">
+        <button id="btn-trophy" class="btn-icon" title="Ranking">🏆</button>
+        <button id="btn-music" class="btn-icon" title="Música">🎵</button>
+      </div>
+      <div class="logo-wrap">
+        <h1 class="title-main">ESCAPE ROOM</h1>
+        <h2 class="title-sub">La Biblioteca Perdida</h2>
+      </div>
+      <p class="start-desc">
+        Un antiguo libro ha sido robado de la biblioteca.<br>
+        Para recuperarlo, deberás resolver los desafíos<br>
+        de comprensión lectora y escapar antes<br>
+        de que se acabe el tiempo.
+      </p>
+      <div class="start-buttons">
+        <button id="btn-start" class="btn-primary">INICIAR JUEGO</button>
+        <button id="btn-instructions-open" class="btn-secondary">INSTRUCCIONES</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       MODAL — INSTRUCCIONES
+  ════════════════════════════════════════════ -->
+  <div id="modal-instructions" class="modal hidden">
+    <div class="modal-box parchment">
+      <button class="modal-close" id="btn-inst-close">✕</button>
+      <h2 class="modal-title">INSTRUCCIONES</h2>
+      <ul class="inst-list">
+        <li>
+          <span class="inst-icon">📖</span>
+          <p>Lee cada texto con atención.<br>Responde las preguntas para obtener códigos y pistas.</p>
+        </li>
+        <li>
+          <span class="inst-icon">🗝️</span>
+          <p>Cada código te permitirá avanzar a la siguiente sala.<br>Si te equivocas, perderás una vida.</p>
+        </li>
+        <li>
+          <span class="inst-icon">💡</span>
+          <p>Cuentas con 2 pistas por sala.</p>
+        </li>
+        <li>
+          <span class="inst-icon">📚</span>
+          <p>Completa todas las salas y encuentra el libro perdido.</p>
+        </li>
+      </ul>
+      <p class="inst-goodbye">¡Mucha suerte, lector!</p>
+      <button id="btn-inst-begin" class="btn-primary">COMENZAR</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       MODAL — NOMBRE DEL JUGADOR
+  ════════════════════════════════════════════ -->
+  <div id="modal-name" class="modal hidden">
+    <div class="modal-box parchment small">
+      <h2 class="modal-title">¿Cuál es tu nombre, aventurero?</h2>
+      <input id="input-player-name" type="text" class="text-input" placeholder="Escribe tu nombre..." maxlength="24" />
+      <button id="btn-name-confirm" class="btn-primary">ENTRAR</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SALA 1 — COMPRENSIÓN LITERAL
+  ════════════════════════════════════════════ -->
+  <section id="screen-room1" class="screen hidden">
+    <div class="bg-library dark"></div>
+    <div class="room-container parchment-room">
+      <div class="room-header">
+        <h2 class="room-title">SALA 1</h2>
+        <h3 class="room-subtitle">EL DIARIO DEL EXPLORADOR</h3>
+      </div>
+      <div class="room-body">
+        <div class="room-text-col">
+          <p class="read-label">Lee el siguiente texto:</p>
+          <div class="reading-box" id="r1-text">
+            <p>El explorador llegó a la cueva después de una larga caminata. Estaba cansado y hambriento, pero decidió a continuar. En la cueva encontró un diario antiguo que pertenecía a otro explorador que había desaparecido años atrás.</p>
+          </div>
+          <button class="btn-hint" id="btn-hint-r1">💡 PISTA</button>
+          <div id="hint-r1" class="hint-box hidden">
+            <p>Presta atención al estado físico del explorador y a lo que encontró dentro de la cueva.</p>
+          </div>
+        </div>
+        <div class="room-questions-col">
+          <p class="read-label">Preguntas:</p>
+
+          <div class="question-block">
+            <p class="q-text">1. ¿A dónde llegó el explorador?</p>
+            <label class="q-option"><input type="radio" name="q1r1" value="a"> a) A una montaña</label>
+            <label class="q-option"><input type="radio" name="q1r1" value="b"> b) A una cueva</label>
+            <label class="q-option"><input type="radio" name="q1r1" value="c"> c) A un río</label>
+          </div>
+
+          <div class="question-block">
+            <p class="q-text">2. ¿Qué encontró en la cueva?</p>
+            <input type="text" class="text-input small" id="q2r1" placeholder="Escribe tu respuesta..." />
+          </div>
+
+          <div class="question-block">
+            <p class="q-text">3. ¿Cómo estaba el explorador?</p>
+            <label class="q-option"><input type="radio" name="q3r1" value="a"> a) Feliz</label>
+            <label class="q-option"><input type="radio" name="q3r1" value="b"> b) Cansado y hambriento</label>
+            <label class="q-option"><input type="radio" name="q3r1" value="c"> c) Enojado</label>
+          </div>
+
+          <button id="btn-submit-r1" class="btn-submit">ENVIAR RESPUESTAS</button>
+          <div id="feedback-r1" class="feedback hidden"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       MODAL — CÓDIGO OBTENIDO
+  ════════════════════════════════════════════ -->
+  <div id="modal-code" class="modal hidden">
+    <div class="modal-box parchment code-modal">
+      <button class="modal-close" id="btn-code-close">✕</button>
+      <h2 class="modal-title correct">¡CORRECTO!</h2>
+      <p class="code-desc">Has encontrado el código de la <span id="code-room-name">Sala 1</span></p>
+      <div class="code-display" id="code-digits"></div>
+      <p class="code-note">Guarda este código, lo necesitarás para abrir la siguiente sala.</p>
+      <button id="btn-code-continue" class="btn-primary">CONTINUAR</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SALA 2 — COMPRENSIÓN INFERENCIAL
+  ════════════════════════════════════════════ -->
+  <section id="screen-room2" class="screen hidden">
+    <div class="bg-library dark"></div>
+    <div class="room-container parchment-room">
+      <div class="room-header">
+        <h2 class="room-title">SALA 2</h2>
+        <h3 class="room-subtitle">EL MAPA SECRETO</h3>
+      </div>
+      <div class="room-body">
+        <div class="room-text-col">
+          <p class="read-label">Lee el siguiente texto:</p>
+          <div class="reading-box" id="r2-text">
+            <p>Ana miró por la ventana y frunció el ceño. Las nubes oscuras cubrían el cielo y el viento movía las ramas de los árboles con fuerza. Guardó su paraguas en la mochila antes de salir de casa.</p>
+          </div>
+          <div class="puzzle-images">
+            <p class="read-label small">Encuentra la pista escondida:<br><small>Busca en la imagen y haz clic en el objeto que podría ser una pista.</small></p>
+            <div class="puzzle-grid" id="puzzle-grid-r2">
+              <div class="puzzle-item" data-correct="false" data-item="libro">📚</div>
+              <div class="puzzle-item" data-correct="false" data-item="hablar">🗣️</div>
+              <div class="puzzle-item" data-correct="true"  data-item="paraguas">☂️</div>
+              <div class="puzzle-item" data-correct="false" data-item="flor">🌺</div>
+            </div>
+            <div id="puzzle-feedback-r2" class="feedback hidden"></div>
+          </div>
+          <button class="btn-hint" id="btn-hint-r2">💡 PISTA <small>(1 disponible)</small></button>
+          <div id="hint-r2" class="hint-box hidden">
+            <p>Ana preparó algo antes de salir porque anticipó un cambio en el clima.</p>
+          </div>
+        </div>
+        <div class="room-questions-col">
+          <p class="read-label">Pregunta:</p>
+          <div class="question-block">
+            <p class="q-text">¿Qué crees que va a suceder?</p>
+            <label class="q-option"><input type="radio" name="q1r2" value="a"> a) Saldrá el sol</label>
+            <label class="q-option"><input type="radio" name="q1r2" value="b"> b) Lloverá</label>
+            <label class="q-option"><input type="radio" name="q1r2" value="c"> c) Habrá un terremoto</label>
+          </div>
+          <button id="btn-submit-r2" class="btn-submit">ENVIAR RESPUESTA</button>
+          <div id="feedback-r2" class="feedback hidden"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       SALA 3 — COMPRENSIÓN CRÍTICA
+  ════════════════════════════════════════════ -->
+  <section id="screen-room3" class="screen hidden">
+    <div class="bg-library dark"></div>
+    <div class="room-container parchment-room">
+      <div class="room-header">
+        <h2 class="room-title">SALA 3</h2>
+        <h3 class="room-subtitle">LA DECISIÓN FINAL</h3>
+      </div>
+      <div class="room-body">
+        <div class="room-text-col">
+          <p class="read-label">Lee el siguiente texto:</p>
+          <div class="reading-box" id="r3-text">
+            <p>Muchas personas creen que la tecnología nos hace la vida más fácil. Sin embargo, su uso excesivo puede aislarnos de los demás y afectar nuestra salud mental. Por eso, es importante encontrar un equilibrio en su uso diario.</p>
+          </div>
+          <button class="btn-hint" id="btn-hint-r3">💡 PISTA <small>(1 disponible)</small></button>
+          <div id="hint-r3" class="hint-box hidden">
+            <p>La idea principal no es que la tecnología sea mala, sino que su <em>uso excesivo</em> tiene consecuencias.</p>
+          </div>
+        </div>
+        <div class="room-questions-col">
+          <p class="read-label">Pregunta:</p>
+          <div class="question-block">
+            <p class="q-text">¿Cuál es la idea principal del texto?</p>
+            <label class="q-option"><input type="radio" name="q1r3" value="a"> a) La tecnología siempre es buena</label>
+            <label class="q-option"><input type="radio" name="q1r3" value="b"> b) La tecnología puede tener efectos negativos si se usa en exceso</label>
+            <label class="q-option"><input type="radio" name="q1r3" value="c"> c) La tecnología debe prohibirse</label>
+          </div>
+
+          <div class="question-block">
+            <p class="q-text">Escribe tu opinión:<br><small>¿Estás de acuerdo con el autor? ¿Por qué?</small></p>
+            <textarea id="q2r3" class="text-input" rows="4" placeholder="Escribe tu respuesta..."></textarea>
+          </div>
+
+          <button id="btn-submit-r3" class="btn-submit">ENVIAR RESPUESTA</button>
+          <div id="feedback-r3" class="feedback hidden"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       SALA FINAL — LIBRO DESBLOQUEADO
+  ════════════════════════════════════════════ -->
+  <section id="screen-final" class="screen hidden">
+    <div class="bg-library dark"></div>
+    <div class="final-content">
+      <h1 class="final-title">¡FELICITACIONES!</h1>
+      <p class="final-sub">Has completado todas las salas<br>y recuperaste el libro perdido.</p>
+      <div class="book-animation">
+        <div class="book-glow">📖</div>
+      </div>
+      <div class="final-code-wrap">
+        <p>Código final:</p>
+        <div class="code-display" id="final-code-digits"></div>
+      </div>
+      <button id="btn-see-results" class="btn-primary">VER RESULTADOS</button>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       PANTALLA RESULTADOS
+  ════════════════════════════════════════════ -->
+  <section id="screen-results" class="screen hidden">
+    <div class="bg-library dark"></div>
+    <div class="results-container parchment-room">
+      <h2 class="room-title" style="font-size:2rem;">RESULTADOS</h2>
+      <div class="results-body">
+        <div class="results-score-col">
+          <p class="results-label">Puntaje total</p>
+          <div class="results-trophy">🏆</div>
+          <div class="results-score" id="res-score">0</div>
+          <div class="results-stars" id="res-stars">⭐⭐⭐⭐⭐</div>
+        </div>
+        <div class="results-stats-col">
+          <div class="res-stat"><span class="res-icon">⏱️</span><span class="res-label">Tiempo utilizado:</span><span id="res-time" class="res-val">--:--</span></div>
+          <div class="res-stat"><span class="res-icon">💡</span><span class="res-label">Pistas usadas:</span><span id="res-hints" class="res-val">0</span></div>
+          <div class="res-stat"><span class="res-icon">❤️</span><span class="res-label">Vidas restantes:</span><span id="res-lives" class="res-val">0</span></div>
+          <div class="results-buttons">
+            <button id="btn-download-cert" class="btn-secondary">📜 DESCARGAR CERTIFICADO</button>
+            <button id="btn-play-again" class="btn-primary">VOLVER A JUGAR</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       MODAL — GAME OVER
+  ════════════════════════════════════════════ -->
+  <div id="modal-gameover" class="modal hidden">
+    <div class="modal-box parchment small">
+      <h2 class="modal-title" style="color:#c0392b;">💀 GAME OVER</h2>
+      <p id="gameover-msg" style="text-align:center;color:#3d1f0a;margin:1rem 0;">Se te acabaron las vidas o el tiempo.</p>
+      <button id="btn-retry" class="btn-primary">INTENTAR DE NUEVO</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       TOAST — notificaciones rápidas
+  ════════════════════════════════════════════ -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Scripts modulares -->
+  <script src="modules/state.js"></script>
+  <script src="modules/audio.js"></script>
+  <script src="modules/timer.js"></script>
+  <script src="modules/hud.js"></script>
+  <script src="modules/rooms.js"></script>
+  <script src="modules/certificate.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
